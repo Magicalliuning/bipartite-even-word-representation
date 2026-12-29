@@ -1,0 +1,814 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[textwidth=154mm,textheight=232mm,top=31mm,headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz,enumitem}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{173A50}
+\definecolor{sea}{HTML}{116765}
+\definecolor{clay}{HTML}{954717}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={The sharp word-representation bound for bipartite graphs with a fixed even part},
+  pdfauthor={Liuning Peng},pdfsubject={Combinatorics on words and graph theory},
+  pdfkeywords={bipartite graph, representation number, incidence graph, Lean}}
+\urlstyle{same}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{0pt plus .45pt}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 4pt}
+\setlength{\intextsep}{11pt plus 2pt minus 3pt}
+\setlist[enumerate]{label={\upshape(\roman*)},leftmargin=2.4em,
+                    itemsep=2pt,parsep=0pt,topsep=5pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\rep}{R}
+\newcommand{\Pow}{\mathcal P}
+\newcommand{\family}{\mathcal F}
+\newcommand{\Names}{\mathcal M}
+\newcommand{\U}{U}
+\newcommand{\Tr}{T}
+\newcommand{\proofroot}{https://github.com/Magicalliuning/math-research-supplements/tree/607e022e363088b8433012f7961fa33a85ae9911/increments/words6}
+\newcommand{\lean}[2]{\href{https://github.com/Magicalliuning/math-research-supplements/blob/607e022e363088b8433012f7961fa33a85ae9911/increments/words6/#1.lean}{\texttt{#2}}}
+\makeatletter
+\def\ps@words{\let\@oddfoot\@empty\let\@evenfoot\@empty
+  \def\@oddhead{\vbox{\hbox to\textwidth{\footnotesize\scshape
+    Liuning Peng\hfil Word representations with a fixed even part\hfil\thepage}\vskip 4pt\hrule height .3pt}}
+  \let\@evenhead\@oddhead}
+\makeatother
+\pagestyle{words}
+\widowpenalty=6500
+\clubpenalty=6500
+\raggedbottom
+\begin{document}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries The sharp word-representation bound for\\[3pt]
+  bipartite graphs with a fixed even part\par}
+  \vspace{11pt}
+  {\large Liuning Peng\par}
+  \vspace{5pt}
+  {\small Manuscript draft \enspace$\cdot$\enspace 29 December 2026\par}
+\end{center}
+
+\begin{abstract}
+The representation number of a graph is the least positive integer $m$
+for which a word containing each vertex $m$ times represents adjacency
+by alternation. We prove that the largest representation number of a
+bipartite graph with one part of size $2k$ is $k+1$ for every $k\ge3$.
+Equality holds for the incidence graph of a $2k$-element set and its
+power set. It still holds if one retains only the subsets omitting
+between one and $k-1$ elements. The proof aligns the occurrences of the
+left letters and forces two right letters to alternate.
+With six left vertices, exactly eight right vertices are needed to
+attain four. We give a direct obstruction on fourteen vertices and use
+26 words to cover all graphs with at most seven right vertices.
+Both main theorems, including the finite check, are formalized in Lean~4.
+\end{abstract}
+\noindent\textit{Keywords.} Word-representable graph, representation number,
+bipartite graph, set system, formal proof.
+
+\section{The extremal problem}\label{sec:intro}
+
+All graphs are finite and simple. Two distinct letters $x,y$ of a word
+\emph{alternate} if, on erasing all other letters, consecutive letters
+are unequal. A word on $V(G)$ \emph{represents} $G$ if two distinct
+vertices are adjacent exactly when they alternate. An $m$-uniform word
+contains each letter exactly $m$ times. The \emph{representation number} $\rep(G)$
+is the least positive $m$ for which such a word represents $G$, with
+value $\infty$ if no such word exists. There is no requirement that the word be a
+concatenation of permutations.
+
+Let $G$ have specified bipartition $L\sqcup Y$. For $y\in Y$, put
+\[
+    D(y)=L\setminus N_G(y).
+\]
+Call $D(y)$ the \emph{omission set} of $y$. We write $r_D$ for any
+one right vertex with omission set $D$, when it exists. Several vertices
+may have the same neighbourhood. Write $\U_n$ for the incidence graph
+of an $n$-element set $L$ and $\Pow(L)$, with one right vertex for each
+subset, including $\varnothing$ and $L$. For $|L|=2k$, write $\Tr_{2k}$
+for the induced subgraph retaining all left vertices and precisely the
+right vertices with $1\le |D(y)|<k$.
+
+\begin{theorem}\label{thm:main}
+Let $k\ge3$ and $|L|=2k$. If every nonempty subset of $L$ of size
+less than $k$ occurs as an omission set in $G$, then $\rep(G)=k+1$.
+In particular,
+\[
+ \rep(\Tr_{2k})=\rep(\U_{2k})=
+ \max_{\substack{G\ \mathrm{bipartite\ on}\ L\sqcup Y\\ |L|=2k}}
+       \rep(G)=k+1 ,
+\]
+where the finite right part $Y$ is unrestricted.
+\end{theorem}
+
+Mozhui and Krishna~\cite[Corollary~1]{MK} give the upper bound
+$1+\lceil m/2\rceil$ for smaller part size $m$. Colbrook and
+Drysdale~\cite[Lemma~6.1]{CD} give $k+1$ for any specified part of
+size $2k$, $k\ge2$. Our lower bound proves sharpness without a
+finite search.
+
+\newpage
+For comparison, consider the maximum at fixed total order. The crown $H_{n,n}$ is $K_{n,n}$ with a perfect matching removed.
+Glen, Kitaev and Pyatkin~\cite{GKP} proved $\rep(H_{n,n})=\lceil n/2\rceil$
+for $n\ge5$. Colbrook and Drysdale~\cite[Theorem~1.1]{CD} proved that
+every bipartite graph on $N\ge9$ vertices has representation number
+at most $\lceil N/4\rceil$. In particular, at order $4k$ with $k\ge3$, the crown
+$H_{2k,2k}$ is extremal with value $k$. Holding just one of its parts
+at size $2k$ allows an increase by one. The cyclic decomposition and endpoint lemmas for crowns
+in~\cite{GKP} explain the role of singleton omissions. We obtain a
+decomposition under a common-neighbour hypothesis, then use further
+omissions to force a forbidden alternation.
+
+How many right vertices are needed before this increase can occur?
+For six left vertices the fixed-order bound gives three at order
+twelve and allows four at order thirteen. We settle the six-by-seven
+case and exhibit an obstruction at the next size.
+
+\begin{theorem}\label{thm:six}
+Among bipartite graphs with six left vertices and representation
+number four, the minimum number of right vertices is eight.
+More generally, $\rep(G)\le3$ if at most seven distinct right
+neighbourhoods have size between two and five inclusive.
+\end{theorem}
+
+For the upper bound on this minimum we use two singleton omissions
+and the six pairs on the remaining four letters. This graph does not
+contain the full six-pair crown on these parts, so the decomposition
+for crowns cannot be applied directly. Section~\ref{sec:cut} derives a
+decomposition from common neighbours of triples. Section~\ref{sec:even}
+proves Theorem~\ref{thm:main}. Sections~\ref{sec:obstruction}
+and~\ref{sec:cover} give the two directions of Theorem~\ref{thm:six}.
+
+There are related sufficient conditions in terms of distinct
+neighbourhoods. Wang's
+counting bound~\cite[Corollary~3.1]{Wang} uses
+$\binom{r}{2}<2^{k-1}$ when the two parts have at most $2k$ and $r$
+neighbourhood types, respectively. For a six-element ground set,
+Colbrook and Drysdale~\cite[Lemma~5.1]{CD} prove feasibility of
+a paired construction for six distinct subsets.
+Henriksson~\cite[Theorem~1 and Lemma~5]{Hen} also treats six such
+subsets. His seven-set assertion has a five-element ground set, enlarged
+by a sixth letter absent from every neighbourhood. In
+Theorem~\ref{thm:six}, seven subsets of all six letters are allowed.
+
+\section{Aligning an arbitrary uniform word}\label{sec:cut}
+
+Restriction to a set of letters preserves all their pairwise projections.
+Also, a representing word of positive uniformity $m$ can be extended
+to one of uniformity $m+1$. Prepend the permutation of the alphabet in
+order of first occurrence. An alternating projection acquires one more
+copy of its initial pair, and every nonalternating projection retains
+its old violation. Thus to show $\rep(G)>k$ we need only rule out
+$k$-uniform words.
+
+\subsection{Simultaneous indexing}
+
+Let $w$ be an $m$-uniform representing word, $m>0$. Repeat $w$ in
+both directions with period $p=|w|$. The positions of a letter form
+a strictly increasing sequence $x_i$, $i\in\mathbb Z$, with
+$x_{i+m}=x_i+p$. We may shift the indices separately for each letter.
+Alternation of two letters in $w$ is equivalent to interlacing of
+their periodic sequences. Indeed, an alternating two-letter projection
+has even length and different ends. Conversely, a linear segment of
+an alternating periodic sequence alternates.
+
+Call two indexed sequences $x,z$ \emph{aligned} if
+\begin{equation}\label{eq:sync}
+    x_{i-1}<z_i\quad\text{and}\quad z_{i-1}<x_i
+      \qquad (i\in\mathbb Z).
+\end{equation}
+These inequalities leave the relative order within a layer free.
+
+\newpage
+\begin{lemma}\label{lem:align}
+Suppose that every three left letters, allowing repetitions, have a
+common right neighbour. All left sequences can be aligned
+simultaneously so that, for every right letter $y$ and $x\in N_G(y)$,
+\begin{equation}\label{eq:edge}
+               x_{i-1}<y_i<x_i \qquad(i\in\mathbb Z).
+\end{equation}
+In particular the left projection, after a cyclic shift, consists of
+$m$ consecutive permutations of $L$. Every pair of distinct left
+letters occurs in both relative orders among them.
+\end{lemma}
+
+\begin{proof}
+If $L$ is empty there is nothing to prove. Fix the indices of $x\in L$. A different left letter $z$ admits at most
+one shift that aligns it with $x$. Otherwise suppose shifts $a<b$
+both work. The shift $a$ gives $x_i<z_{i+1+a}$, and the shift $b$
+gives $z_{i+b}<x_{i+1}$. Hence
+\[
+                   x_i<z_{i+1+a}\le z_{i+b}<x_{i+1}
+                   \qquad(i\in\mathbb Z).
+\]
+This forces $x$ and $z$ to alternate, contrary to their independence.
+For the same letter, strict increase allows only shift zero.
+
+Indexing a right letter induces indices on each neighbour by
+\eqref{eq:edge}, aligning all its neighbours with one another.
+Fix a left letter $u$ and its indexing. For each $x$, a common
+neighbour aligns $x$ with $u$ uniquely. A common neighbour of
+$u,x,z$, indexed to agree with $u$, induces these same indices
+on $x,z$. Thus they are aligned.
+
+Index each nonisolated $y$ to agree with one neighbour. Uniqueness
+relative to that neighbour gives \eqref{eq:edge} for all the others.
+Isolated letters may be indexed arbitrarily. Now every left layer
+precedes the next, giving the permutations by periodicity. A fixed
+order in every permutation would make a left pair alternate.
+\end{proof}
+
+\subsection{Cuts at a boundary}
+
+Write $P_i$ for the left permutation at index $i$. At the boundary
+before $P_i$ define
+\begin{equation}\label{eq:cuts}
+ C_i^+(y)=\{x\in L:x_i<y_i\},\qquad
+ C_i^-(y)=\{x\in L:y_i<x_{i-1}\}.
+\end{equation}
+These are a prefix of $P_i$ and a suffix of $P_{i-1}$, viewed as
+sets. We call $(+,i)$ and $(-,i)$ the two \emph{slots} at the boundary.
+Below, boundary indices are taken modulo $m$ when considering cuts.
+
+\begin{lemma}\label{lem:cuts}
+For the indexing in Lemma~\ref{lem:align} the following hold.
+\begin{enumerate}
+\item At any one slot the cuts are nested by inclusion. At any one
+boundary a given right letter has at most one nonempty cut.
+\item For each right letter $y$ we have the exact identity
+\[
+          D(y)=\bigcup_{i\bmod m}\bigl(C_i^+(y)\cup C_i^-(y)\bigr).
+\]
+\item If $u,v$ are distinct right letters with a common left neighbour,
+the strict inequalities $u_i<v_i$ cannot hold for every $i$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Nesting holds for prefixes and for suffixes. Nonempty cuts on both
+sides would put an occurrence of $P_i$ before an occurrence of
+$P_{i-1}$. For the second assertion, a neighbour belongs to no cut
+by \eqref{eq:edge}. A letter belonging to no cut satisfies
+\eqref{eq:edge} at every index, so alternates with $y$ and is a
+neighbour. Finally, for a common neighbour $x$ the proposed order
+gives $u_i<v_i<x_i<u_{i+1}$, forcing two right letters to alternate.
+\end{proof}
+
+Thus each cut has size at most $|D(y)|$.
+\newpage
+\section{Sharpness for an even part}\label{sec:even}
+
+\begin{proof}[Proof of the lower bound in Theorem~\ref{thm:main}]
+Suppose a $k$-uniform word exists. Since $2k>3$, any three left letters
+avoid a letter $x$, and $r_{\{x\}}$ is a common neighbour of the three.
+Apply Lemmas~\ref{lem:align} and~\ref{lem:cuts}.
+
+\smallskip
+\noindent\emph{Filling the slots.}
+Each singleton omission $\{x\}$ occurs as a nonempty cut of
+$r_{\{x\}}$. Distinct singleton cuts cannot occur at the same slot,
+by nesting. There are precisely $2k$ slots. Thus they are in bijection
+with the letters, and every nonempty cut at a slot contains its
+assigned letter. Write $a_i$ for the letter at $(-,i)$ and $b_i$ for
+the one at $(+,i)$. They are the last letter of $P_{i-1}$ and the
+first letter of $P_i$, respectively.
+
+\smallskip
+\noindent\emph{Choosing a side.}
+At boundary $i$ take $q_i=r_{\{a_i,b_i\}}$, which is available since
+$k\ge3$. Its cuts can only be at these two slots. By
+Lemma~\ref{lem:cuts}(i)--(ii), one of the cuts equals $\{a_i,b_i\}$
+and the other is empty. Mark the side with the two-letter cut (Figure~\ref{fig:facing}).
+Nesting implies the following restriction at a marked slot.
+\begin{quote}
+A cut reaching any letter outside $\{a_i,b_i\}$ must include
+\emph{both} $a_i$ and $b_i$.
+\end{quote}
+Indeed, a cut containing a third letter cannot be contained in the
+two-letter cut, so must contain it.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.07cm,y=1.08cm, every node/.style={font=\small}]
+\foreach \z in {0,6.65} {
+  \draw[black!35] (\z+0.1,0)--(\z+5.9,0);
+  \draw[dashed,black!55] (\z+3,.63)--(\z+3,-.57);
+  \node[anchor=south] at (\z+1.55,.18) {$P_{i-1}$};
+  \node[anchor=south] at (\z+4.45,.18) {$P_i$};
+}
+\draw[clay,line width=2.1pt] (1.02,0)--(2.76,0);
+\draw[sea,line width=2.1pt] (9.89,0)--(11.63,0);
+\foreach \x/\lab in {1.38/b,2.36/a,3.64/b,9.01/a,10.29/b,11.27/a}{
+  \fill[black] (\x,0) circle (1.8pt);
+  \node[below=3pt] at (\x,0) {$\lab_i$};
+}
+\node at (.52,-.28) {$\cdots$};
+\node at (5.07,-.28) {$\cdots$};
+\node at (7.58,-.28) {$\cdots$};
+\node at (12.13,-.28) {$\cdots$};
+\node[clay] at (3,-.97) {Mark $-$ if $C_i^-(q_i)=\{a_i,b_i\}$};
+\node[sea] at (9.65,-.97) {Mark $+$ if $C_i^+(q_i)=\{a_i,b_i\}$};
+\end{tikzpicture}
+\caption{The two possible cuts for the facing pair. The dashed line
+separates successive left permutations. The thick segment marks the
+two occurrences crossed by $q_i$.}\label{fig:facing}
+\end{figure}
+
+If all marks have the same sign, reverse exactly one of them. Let
+$I_-$ and $I_+$ be the resulting index sets. Both are nonempty.
+Whenever a sign occurs at least twice, each of its marks is original.
+We can therefore use the restriction above on every side where a
+second index of that sign exists.
+
+\smallskip
+\noindent\emph{Forcing a right pair.}
+Take the right letters $u,v$ with
+\[
+             D(u)=\{a_i:i\in I_-\},\qquad
+             D(v)=\{b_i:i\in I_+\}.
+\]
+Their omission sets have sizes between $1$ and $k-1$.
+The only possible nonempty cuts of $u$ are at $(-,i)$ for $i\in I_-$.
+If such a cut contained $a_j$ with $j\ne i$, then $|I_-|\ge2$ and
+the mark at $i$ is original. The restriction would put $b_i$ in $D(u)$.
+Consequently $u$ crosses each of its omitted letters at its own
+slot, and the same argument applies to $v$.
+
+\smallskip
+\noindent\emph{The contradiction.}
+At each boundary a marked letter separates the two right occurrences.
+For $i\in I_-$ we see $u_i$ before the last letter of $P_{i-1}$ and
+$v_i$ after it. For $i\in I_+$ we see $u_i$ before the first letter
+of $P_i$ and $v_i$ after it. Here the strict inequalities on the side without a cut follow from
+\eqref{eq:edge}, since $a_i$ is a neighbour of $v$ and $b_i$ is a
+neighbour of $u$. In both cases $u_i<v_i$. Since
+$|D(u)\cup D(v)|=k<2k$, the two letters share a left neighbour.
+Lemma~\ref{lem:cuts}(iii) gives the contradiction. The lifting observation
+rules out every smaller positive uniformity.
+\end{proof}
+
+\newpage
+\subsection{An explicit upper bound}
+
+We give a version of the paired construction of~\cite{CD,MK} in
+the indexing used in our formal proof. It provides the upper bound
+both for the full incidence graph and for each of its restrictions.
+
+\begin{proposition}\label{prop:upper}
+If $|L|=2k$ with $k\ge2$, any finite right part admits a
+$(k+1)$-uniform representation.
+\end{proposition}
+\begin{proof}
+Partition the left letters into ordered pairs $(b_i,a_i)$ for
+$0\le i<k$. Write $k+1$ permutations $P_0,\ldots,P_k$ consecutively.
+For $t>0$, start $P_t$ with $b_{t-1}a_{t-1}$. For $t<k$, end it
+with $b_ta_t$. Put every remaining pair $j$ in the middle in order
+$a_jb_j$, taking these pairs in increasing order of $j$.
+
+For each $i$ the end of $P_i$ and the start of $P_{i+1}$ give four
+consecutive left occurrences $b_i a_i b_i a_i$. For each $y\in Y$,
+place one copy $y_{i+1}$ in this group according to Table~\ref{tab:gaps}.
+Fix any order of right letters sharing a gap. These groups occupy
+disjoint intervals of left occurrences. Finally prefix the whole
+word by one permutation of $Y$, in reverse of the order of the
+copies $y_1$. Denote the prefixed copies by $y_0$.
+
+\begin{table}[htbp]
+\centering
+\caption{The right occurrence $y_{i+1}$ at the active pair.
+Only that occurrence and the four left letters are shown.}\label{tab:gaps}
+\smallskip
+\begin{tabular}{@{}ll@{}}
+\toprule
+$N_G(y)\cap\{b_i,a_i\}$ & Local order\\
+\midrule
+$\varnothing$ & ${\color{sea}y_{i+1}}\ b_i\ a_i\ b_i\ a_i$\\
+$\{b_i\}$     & $b_i\ {\color{sea}y_{i+1}}\ a_i\ b_i\ a_i$\\
+$\{b_i,a_i\}$ & $b_i\ a_i\ {\color{sea}y_{i+1}}\ b_i\ a_i$\\
+$\{a_i\}$     & $b_i\ a_i\ b_i\ {\color{sea}y_{i+1}}\ a_i$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two left letters from distinct pairs $i,j$ change relative order
+between $P_i$ and $P_j$. A single pair $i$ changes relative order
+between $P_i$ and any $P_t$ with $t\notin\{i,i+1\}$, which exists
+since $k\ge2$. No two left letters alternate. Right letters occur in
+successive groups, once per group, with the first two groups in
+opposite orders. Thus no two right letters alternate.
+
+For $x\in\{b_i,a_i\}$ write $x_t$ for its occurrence in $P_t$.
+The initial $y_0$ precedes $x_0$. For every $j\ne i$ with
+$0\le j<k$, the insertion at pair $j$ gives
+$x_j<y_{j+1}<x_{j+1}$ in position order. Indeed $x_j$ precedes the
+final pair in $P_j$, and $x_{j+1}$ follows the initial pair in
+$P_{j+1}$. At $j=i$ that inequality holds exactly when $x$ is a
+neighbour of $y$, by the table. This proves the required equivalence
+for every cross pair.
+\end{proof}
+
+Proposition~\ref{prop:upper} completes the proof of
+Theorem~\ref{thm:main}. For $k=3$, the graph $\Tr_6$ used there has
+$6+\binom{6}{2}=21$ right vertices. The next section reduces this number to eight.
+
+\paragraph{Example.}
+For $k=3$, the four left permutations in this construction are
+\[
+\begin{array}{ll}
+ P_0=a_1b_1\,a_2b_2\,b_0a_0, & P_1=b_0a_0\,a_2b_2\,b_1a_1,\\
+ P_2=b_1a_1\,a_0b_0\,b_2a_2, & P_3=b_2a_2\,a_0b_0\,a_1b_1 .
+\end{array}
+\]
+For the full incidence graph these give a word of length
+$4(6+64)=280$. The bound for any smaller right part follows by
+using the same gap rule for the selected letters.
+
+\newpage
+\section{An obstruction with eight right vertices}\label{sec:obstruction}
+
+On $L=\{a,b,c,d,e,f\}$ put $Q=\{c,d,e,f\}$. Let $W$ have eight
+right vertices, denoted $A$ through $H$, with respective omission sets
+\begin{equation}\label{eq:witness}
+   \{a\},\quad \{b\},\quad
+   \{c,d\},\quad\{c,e\},\quad\{c,f\},\quad
+   \{d,e\},\quad\{d,f\},\quad\{e,f\}.
+\end{equation}
+Thus the first two omission sets are singletons, and the other six
+are all pairs in $Q$. Every triple of left letters has a common
+right neighbour. A triple not containing both $a$ and $b$ avoids one
+singleton. A triple containing both avoids some pair of $Q$.
+Any two right letters also have a common left neighbour, since
+their omission sets together contain at most four letters.
+
+Suppose $W$ has a three-uniform representation. Use the three left
+permutations from Lemma~\ref{lem:align}. A letter at the start or end
+of a permutation is an \emph{endpoint}. We use the following facts
+about three permutations of six letters in which every two letters
+occur in both orders.
+
+\begin{lemma}\label{lem:partners}
+Suppose $x$ has three distinct partners $y,z,t$, all different from
+$x$. For each partner $v$ suppose there is an end of one permutation
+from which, reading inwards, only $v$ may precede $x$.
+Then $x$ is an endpoint.
+\end{lemma}
+\begin{proof}
+If $x$ is never an endpoint, it must be second when read from each
+of the three specified ends, immediately after its partner. Two of
+these ends are on the same side. Reversing all permutations if
+needed, we may assume two different permutations start with $yx$
+and $zx$. Every letter outside $\{x,y,z\}$ must then precede $x$ in
+the third permutation, since it follows $x$ in the first two.
+
+The end for $t$ cannot occur in either of the first two permutations.
+Their starts are occupied by $y,z$, and $x$ cannot be both second
+and penultimate.
+In the third permutation, a start $tx$ would put a letter outside
+$\{x,y,z,t\}$ after $x$. An end $xt$ would put $t$ after $x$.
+Both conclusions contradict the preceding paragraph.
+\end{proof}
+
+\begin{lemma}\label{lem:second}
+If all six endpoints are distinct, no second letter of a permutation
+is a first letter of another permutation. Dually, no penultimate letter
+is a last letter of another permutation.
+\end{lemma}
+\begin{proof}
+If $x$ is second in $P$ and first in $P'$, choose $z$ last in the
+third permutation. By distinctness $z$ differs both from $x$ and from
+the first letter of $P$. Then $x$ precedes $z$ in all three
+permutations. Reversal gives the other assertion.
+\end{proof}
+
+\begin{proposition}\label{prop:W}
+The graph $W$ has representation number four.
+\end{proposition}
+\begin{proof}
+The singleton omissions force $a,b$ to be endpoints. For any $x\in Q$
+and any $y\in Q\setminus\{x\}$, the right letter missing precisely
+$x,y$ must cross $x$ in some cut. From that end only $y$ can precede
+$x$. Lemma~\ref{lem:partners} therefore puts each $x\in Q$ at an
+endpoint. All six endpoint positions are now occupied by different
+letters.
+
+Call the first letters \emph{starts} and the last letters \emph{ends}.
+A right letter omitting only starts has no nonempty suffix cut. By
+Lemma~\ref{lem:second}, its prefix cuts have length at most one.
+Consequently each omitted start must be crossed at its own slot.
+The dual statement holds for a letter omitting only ends.
+
+There are two available omission sets, one consisting of
+starts and one of ends, that together meet all three boundaries.
+Index a start by the boundary just before it and an end by the
+boundary just after it.
+\begin{enumerate}
+\item If $a,b$ are both starts, choose $\{a\}$ and the two ends at
+the other two boundaries. Those ends lie in $Q$, so their pair is
+available. The case where $a,b$ are both ends is symmetric.
+\item Suppose $a$ is a start and $b$ an end, interchanging their names
+if needed. If they are at different boundaries, choose the two
+starts in $Q$ and the two ends in $Q$. The first pair misses only
+the boundary of $a$, and the second misses only that of $b$.
+If the two boundaries coincide, choose $\{a\}$ and the two ends
+in $Q$.
+\end{enumerate}
+At every boundary the right letter omitting ends is strictly before
+the right letter omitting starts, because at least one crosses its
+endpoint and neither can cross in the opposite direction. By
+Lemma~\ref{lem:cuts}(iii) this is impossible. Lifting excludes all
+smaller positive uniformities, and Proposition~\ref{prop:upper}
+supplies the upper bound.
+\end{proof}
+
+For a direct check of the upper bound, the following is a four-uniform
+word for the labelling in \eqref{eq:witness}. Read the two lines
+consecutively and ignore spaces.
+\[
+\begin{array}{llll}
+\mathtt{CDEFGHa}&\mathtt{AbcefFG}&\mathtt{dABHcDE}&\mathtt{dCbaeEG}\\
+\mathtt{fABCeDF}&\mathtt{fHabcdC}&\mathtt{DHAEFBG}&\mathtt{dfecaBb}
+\end{array}
+\]
+
+\section{Covering seven neighbourhoods}\label{sec:cover}
+
+For $m\ge2$ an $m$-uniform word allows replacement of any vertex by
+independent twins. Expand each occurrence into all the new letters,
+reversing their order in the first group only. Each twin retains the
+original alternations. Two twins occur in both orders, so cannot
+alternate. We may therefore use one right vertex per neighbourhood.
+
+Identify $a,\ldots,f$ with $0,\ldots,5$ in order. We now encode
+\emph{neighbourhoods} directly. A subset $S$ has mask
+$\sum_{i\in S}2^i$. Let
+\[
+   \Names=\{S\subseteq L:2\le |S|\le5\},\qquad
+   \family_0=\{\varnothing,L\}\cup\{\{i\}:i\in L\}.
+\]
+There are $56$ members of $\Names$ and eight of $\family_0$.
+It suffices to cover each seven-element subfamily of $\Names$
+together with all of $\family_0$. A smaller subfamily can be padded
+to seven distinct members of $\Names$ before restriction.
+
+A \emph{template} is a three-uniform word for the six left letters
+and one right letter for each member of some family $\family$.
+Its support is $\family$. We require $\family_0\subseteq\family$
+in every template. We use the 26 explicit words supplied with the paper~\cite{Data}.
+
+\paragraph{Finding the templates.}
+
+A right letter $X$ with neighbourhood $L$ serves as a separator. Restricting a candidate word to $X$ and $L$ gives
+$X P_0 X P_1 X P_2$ up to rotation. We tried triples of gaps in this
+sequence for each further right letter, classifying the triples by
+the resulting left neighbourhood. The search extended compatible
+choices and targeted families still uncovered. In 20 of the 26
+templates the three permutations are $\mathtt{abcdef}$,
+$\mathtt{cfebad}$ and $\mathtt{edafcb}$. To include the small neighbourhoods one can insert an isolated
+triple and, for a leaf at $x$, put two copies around the first $x$ and
+one immediately after the second $x$. This makes the leaf alternate with $x$. Its first two copies
+are consecutive in its projection with every letter other than $x$
+and itself. Only the resulting words enter the proof.
+
+\begin{lemma}[Finite cover]\label{lem:cover}
+Let $\family_j$ be the support of template $j$, $0\le j<26$.
+Each template represents its incidence graph. For every
+$S_1,\ldots,S_7\in\Names$ there are $j$ and a permutation $\pi$ of $L$
+such that $S_i\in\pi(\family_j)$ for every $1\le i\le7$.
+\end{lemma}
+
+\newpage
+\begin{proof}
+We describe the finite certificate and its verification.
+The data in \texttt{Templates.lean} give three increasing positions
+per letter. Table~\ref{tab:templates} summarizes the sizes.
+In \texttt{words.txt} the right vertex of mask $s$ has label $6+s$.
+
+\begin{table}[htbp]
+\centering
+\caption{Sizes of the three-uniform templates. Each contains six left
+letters and the eight required neighbourhoods in $\family_0$.}
+\label{tab:templates}
+\smallskip
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Number of right letters & 43 & 44 & 45 & 46 & 47 & 48\\
+Number from $\Names$ & 35 & 36 & 37 & 38 & 39 & 40\\
+Word length & 147 & 150 & 153 & 156 & 159 & 162\\
+Number of templates & 1 & 20 & 2 & 1 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+First check that every listed letter occurs exactly three times,
+the positions are disjoint, and all required labels occur. For each
+pair of distinct letters $x,y$, check the projection against $xyxyxy$
+and $yxyxyx$. One of these equalities must hold exactly when the pair
+is a left letter and a right mask containing it. All $32\,361$
+two-letter checks pass.
+
+For the covering test, define a bit vector $C(S)$ for each $S\in\Names$.
+Its $26\cdot6!=18\,720$ coordinates correspond to pairs $(j,\pi)$, and
+\[
+     C(S)_{j,\pi}=1\quad\Longleftrightarrow\quad S\in\pi(\family_j).
+\]
+There are $13\,920$ distinct supports among these coordinates.
+The test for distinct $S_1,\ldots,S_7$ is that
+\begin{equation}\label{eq:test}
+    C(S_1)\mathbin{\&}\cdots\mathbin{\&}C(S_7)\ne0,
+\end{equation}
+where $\&$ denotes bitwise intersection. A surviving bit specifies
+a single template and a single relabelling for the entire family.
+
+For clarity, the following exhaustive procedure is sufficient. Initialize
+all columns to zero, then execute
+\begin{center}
+\begin{minipage}{.90\linewidth}
+\small
+\begin{tabbing}
+\quad\=\quad\=\quad\=\quad\=\kill
+\textbf{for} each template $j$ and each permutation $\pi$ of $L$ \textbf{do}\\
+\> \textbf{for} each $S\in\family_j\cap\Names$ \textbf{do}\\
+\>\> set bit $(j,\pi)$ of $C(\pi S)$\\
+\textbf{for} each $F\in\binom{\Names}{7}$ \textbf{do}\\
+\> verify that $\bigwedge_{S\in F}C(S)$ has a set bit
+\end{tabbing}
+\end{minipage}
+\end{center}
+The independent checker \texttt{cover.cpp} performs this test on
+all $\binom{56}{7}=231\,917\,400$ families, with zero failures.
+Families with repeated members follow by padding the underlying set.
+
+The Lean proof uses the same bit test with a symmetry reduction. Order the masks by decreasing cardinality
+and then by decreasing numerical value. If a counterexample exists,
+choose one whose membership vector is lexicographically greatest
+under permutations of $L$, with $1$ preferred to $0$. Scan the ordered
+masks, branching on exclusion and inclusion. Retain the transpositions
+of $L$ that fix each previously included mask individually.
+If a retained transposition sends the current mask to an earlier
+one, the inclusion branch may be dropped. The image cannot already
+have been selected, since the transposition is injective and fixes
+the previous selections. The permuted family keeps every earlier $1$
+and gains at least one earlier $1$. Since relabelling preserves
+representability, this contradicts maximality.
+
+The kernel checks both the template test and the bit computations.
+The latter are divided into 245 subtrees and recombined by 462
+applications of the rules for splitting a branch or discarding an
+impossible selection. The resulting theorem covers all families of
+at most seven masks. Section~\ref{sec:formal} gives the formal
+entry points.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{thm:six}]
+Use Lemma~\ref{lem:cover} on the distinct neighbourhoods in $\Names$.
+Every template also contains $\family_0$, which is invariant under
+all left permutations. Restrict the relabelled word to the required
+letters and restore the multiplicities by the twin construction. This
+gives the claimed three-uniform word, so at least eight right vertices
+are necessary. Proposition~\ref{prop:W} gives equality.
+\end{proof}
+
+\section{Formalization and reproducibility}\label{sec:formal}
+
+Following the list convention of~\cite{LTS}, we filter the word to
+each distinct pair and test whether consecutive letters are unequal.
+The representation number is the infimum of the admissible positive
+multiplicities in the extended natural numbers.
+
+\paragraph{Equivalence of encodings.}
+For $x\in V(G)$ let $n_x(t)$ be its count in the first $t$ letters
+of $w$. The projection to distinct letters $x,y$ alternates, starting
+with $x$, exactly when
+\[
+                  n_y(t)\le n_x(t)\le n_y(t)+1
+                       \quad\text{for every }t\ge0.
+\]
+Indeed a step labelled $x$ must take the difference from $0$ to $1$,
+and a step labelled $y$ must take it from $1$ to $0$. Other steps leave
+it fixed. For a positive uniformity both letters occur. With ranks
+and positions starting at zero, the position $p_x(j)$ is characterized
+by $p_x(j)<t$ if and only if $j<n_x(t)$. Thus the inequalities are
+equivalent to
+\[
+        p_x(0)<p_y(0)<p_x(1)<p_y(1)<\cdots<p_x(m-1)<p_y(m-1),
+\]
+with the evident interpretation for $m=1$. Ranking the distinct positions recovers a list,
+which proves the converse as well. In particular, gaps between positions and the use
+of periodic indexing impose no additional hypothesis on the words.
+
+\paragraph{Verification.}
+Table~\ref{tab:lean} identifies the main formal statements.
+The 17 modules needed for the general theorem use none of the
+six-letter computations. The complete development has 54 modules.
+Lean checks the finite cover by kernel reduction and does not rely
+on the output of the separate exhaustive checker.
+
+\begin{table}[!htbp]
+\centering
+\caption{Selected entry points in the Lean development. Names are
+relative to \texttt{Words6}.}\label{tab:lean}
+\smallskip
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mathematical assertion & Declaration\\
+\midrule
+Lemma~\ref{lem:align} & \lean{Alignment}{align}\\
+Boundary constraints & \lean{Boundary}{EvenSide.necessary}\\
+General obstruction & \lean{Forced}{EvenSide.lower}\\
+Paired construction & \lean{EvenUpper}{EvenSide.upper}\\
+Theorem~\ref{thm:main}, omission hypothesis & \lean{Even}{EvenSide.exact\_of\_omissions}\\
+Power set and truncation & \lean{EvenList}{EvenSide.main}, \lean{EvenList}{EvenSide.fewer\_vertices}\\
+Proposition~\ref{prop:W} & \lean{Witness}{eight}\\
+Seven distinct masks & \lean{Coverage}{cover7}\\
+Seven nontrivial mask types & \lean{Extra}{enough\_seven\_masks}\\
+Theorem~\ref{thm:six}, minimum & \lean{SixList}{ListWord.six\_minimum}\\
+List and position equivalence & \lean{Ordinary}{ListWord.packed\_iff}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The checks used Lean and Mathlib~4.33.1. The only reported axioms
+were \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+
+\newpage
+\section{A further question}\label{sec:question}
+
+For $k\ge3$, let $b(k)$ be the minimum number of right vertices
+needed for representation number $k+1$ with $2k$ left vertices.
+The fixed-order result of Colbrook and Drysdale~\cite{CD} and
+Theorem~\ref{thm:main} give
+\[
+           2k+1\le b(k)\le\sum_{j=1}^{k-1}\binom{2k}{j}.
+\]
+For the lower bound one may pad a smaller right part to size $2k$
+by isolated vertices and restrict a representing word back.
+Theorem~\ref{thm:six} gives $b(3)=8$ using only two singleton
+omissions. For larger $k$, Wang's bound~\cite{Wang} requires
+$\binom{b(k)}{2}\ge 2^{k-1}$. Henriksson~\cite[Theorem~1]{Hen}
+reports a sufficient range for $k$-representability growing on the
+scale $3^{k/2}k^{-1/4}$. How small can the exponential base of an
+upper bound for $b(k)$ be made by thinning the collection of omission
+sets in Theorem~\ref{thm:main}?
+
+\paragraph{Data availability.}
+The formal proofs and finite position tables are available at
+the immutable revision in~\cite{Data}. The supplement includes the
+plain words, a second checker and instructions for reproducing both
+computations. The general theorem can be checked separately.
+
+\paragraph{Use of AI tools.}
+OpenAI Codex assisted with mathematical exploration, proof development,
+the search for small witnesses and covering words, Lean formalization,
+verification scripts, and preparation of this manuscript.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{CD}
+M.~J. Colbrook and C.~Drysdale,
+Crown graphs maximise the representation number of bipartite graphs,
+preprint, 2026.
+\href{https://arxiv.org/abs/2609.35842v1}{arXiv:2609.35842v1}.
+
+\bibitem{GKP}
+M.~Glen, S.~Kitaev and A.~Pyatkin,
+On the representation number of a crown graph,
+\emph{Discrete Applied Mathematics} \textbf{244} (2018), 89--93.
+\href{https://doi.org/10.1016/j.dam.2018.03.013}{doi:10.1016/j.dam.2018.03.013}.
+
+\bibitem{Hen}
+A.~Henriksson,
+Bipartite words from counts of distinct neighbourhoods,
+preprint, 11 December 2026.
+\href{https://zenodo.org/records/25093257/files/Crown-words.pdf}{Zenodo, file \texttt{Crown-words.pdf}},
+\href{https://doi.org/10.5281/zenodo.25093257}{doi:10.5281/zenodo.25093257}.
+
+\bibitem{LTS}
+Left to Solve contributors,
+\emph{Do crown graphs require the longest word-representants among
+bipartite graphs?}
+Lean statement \texttt{wp-bipartite-graph}, 2026.
+\href{https://github.com/lefttosolve2/open-math-agents/blob/ed10986d3f60296a42d484d81cf23711cfe40309/statements/wp-bipartite-graph.lean}{Source file}.
+
+\bibitem{MK}
+K.~Mozhui and K.~V.~Krishna,
+On the conjecture of the representation number of bipartite graphs,
+preprint, 2025.
+\href{https://arxiv.org/abs/2506.01057v1}{arXiv:2506.01057v1}.
+
+\bibitem{Data}
+L.~Peng,
+\emph{Ordinary word representation on even left sides},
+Lean proofs and certificates, 2026.
+\href{\proofroot}{GitHub repository}, revision \texttt{607e022e3630},
+directory \texttt{increments/words6}.
+
+\bibitem{Wang}
+K.~Wang,
+Extremal representation numbers of large balanced bipartite graphs,
+preprint, \mbox{24 August 2026}.
+\href{https://doi.org/10.5281/zenodo.22083624}{doi:10.5281/zenodo.22083624}.
+\end{thebibliography}
+\end{document}
